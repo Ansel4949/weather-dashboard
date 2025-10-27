@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>🌤️ Weather Dashboard</h1>
+        <form method="POST">
+            <input type="text" name="city" placeholder="Enter city name" required>
+            <button type="submit">Search</button>
+        </form>
+
+        {% if weather %}
+            {% if weather.cod == 200 %}
+                <div class="weather-box">
+                    <h2>{{ weather.name }}, {{ weather.sys.country }}</h2>
+                    <p>{{ weather.weather[0].description | title }}</p>
+                    <p>🌡️ {{ weather.main.temp }}°C</p>
+                    <p>💧 Humidity: {{ weather.main.humidity }}%</p>
+                    <p>🌬️ Wind: {{ weather.wind.speed }} m/s</p>
+                </div>
+            {% else %}
+                <p>City not found. Please try again.</p>
+            {% endif %}
+        {% endif %}
+
+        {% if forecast %}
+            {% if forecast.cod == '200' %}
+                <div class="chart-box">
+                    <h3>5-Day Temperature Forecast</h3>
+                    <canvas id="tempChart"></canvas>
+                </div>
+
+                <script>
+                    const labels = [
+                        {% for entry in forecast.list %}
+                            "{{ entry.dt_txt }}",
+                        {% endfor %}
+                    ];
+                    const data = [
+                        {% for entry in forecast.list %}
+                            {{ entry.main.temp }},
+                        {% endfor %}
+                    ];
+
+                    const ctx = document.getElementById('tempChart');
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Temperature (°C)',
+                                data: data,
+                                borderColor: 'rgb(75, 192, 192)',
+                                tension: 0.3
+                            }]
+                        },
+                        options: {
+                            scales: {
+                                x: {
+                                    ticks: { maxTicksLimit: 7 }
+                                },
+                                y: {
+                                    beginAtZero: false
+                                }
+                            }
+                        }
+                    });
+                </script>
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>
